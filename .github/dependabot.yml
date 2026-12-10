@@ -7,13 +7,19 @@ updates:
       day: "friday"
     exclude-paths:
       - "fuzz"
+    # Every version update in one weekly PR, majors included. Security updates
+    # still arrive as their own PRs, since groups apply to version updates only.
     groups:
-      cargo-patch:
-        update-types:
-          - "patch"
+      cargo:
+        patterns:
+          - "*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "friday"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
