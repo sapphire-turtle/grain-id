@@ -92,16 +92,6 @@ assert_eq!(valid_id, id_from_overflowed_int);
 
 <!-- cargo-rdme end -->
 
-## License
-
-Licensed under either of:
-
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT License ([LICENSE-MIT](LICENSE-MIT))
-
-at your option.
----
-
 ## Comparison with other ID systems
 
 grain-id occupies a specific niche: a **human-quotable, distributed-safe**
@@ -115,8 +105,8 @@ against.
 | **UUID v7** | 36 chars (122 bits, time-ordered) | Hex + hyphens | Same birthday math; time-ordered for index locality | Poor | Yes |
 | **ULID** | 26 chars (128 bits) | Crockford BASE32 | 48-bit time + 80 bits randomness | Meh — long but sortable | Yes |
 | **CUID2** | ~24 chars | Lowercase alphanumeric + timestamps | Counter + fingerprint + time | Meh | Yes |
-| **SQLite/OID short hashes** | 7–8 chars | Hex | Truncation of a hash; collisions grow with row count | Yes | No — truncation, not construction |
-| **Sequential integers** | 1–19 digits | Decimal | None — unique by construction | Yes | No — needs a coordinator |
+| **Git abbreviated object IDs** | 7–8 chars | Hex | Truncation of a hash; collisions grow with object count | Yes | No — truncation, not construction |
+| **Sequential integers** | up to 20 digits (u64) | Decimal | None — unique by construction | Yes | No — needs a coordinator |
 
 ### Where grain-id wins
 
@@ -156,3 +146,15 @@ against.
 
 For the full format definition (alphabet, aliases, range, encodings), see
 [SPECS.md](SPECS.md).
+
+---
+
+
+## License
+
+Licensed under either of:
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT License ([LICENSE-MIT](LICENSE-MIT))
+
+at your option.

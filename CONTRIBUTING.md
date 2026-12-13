@@ -28,9 +28,10 @@ cargo build --workspace --all-features
 cargo test --workspace --all-features
 ```
 
-There are no code generators or submodules — the `prost` and `rusqlite`
-integrations (and the `grain-id-proto` submodule they needed) were dropped in
-0.18-era work; see the crate docs for the current feature list.
+There are no code generators or submodules — the `prost`, `rusqlite`,
+`sea-orm` and `digest` integrations (and the `grain-id-proto` submodule they
+needed) were dropped in 0.17.0; see the crate docs for the current feature
+list.
 
 ### Repository layout
 
@@ -52,24 +53,31 @@ The library is `no_std`-compatible (no allocator needed). Its features:
 - `schemars` — JSON Schema support
 - `arbitrary` — fuzzing support
 
-Always test with `--all-features` **and** with `--no-default-features` when
-touching feature-gated code; a change that breaks the `no_std` build is the
-classic failure mode here.
+The crate itself is `no_std` with no allocator — except that the `schemars`
+feature pulls in `alloc` for its schema types. Always test with
+`--all-features` **and** with the `no_std` configuration when touching
+feature-gated code; a change that breaks the `no_std` build is the classic
+failure mode here. Note that the `no_std` check must target the library
+crate alone (`-p grain-id`): the `cli` depends on grain-id with default
+features, so a workspace-wide `--no-default-features` build re-enables them
+through feature unification and tests nothing new.
 
 ## Before opening a PR
 
 Run the full local gate:
 
 ```bash
-cargo fmt --all -- --check
+cargo +nightly fmt --all -- --check            # CI formats with nightly
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
-cargo test --workspace --no-default-features   # the no_std path
+cargo test -p grain-id --no-default-features --locked   # the no_std path
 ```
 
-CI runs fmt, tests, clippy, cargo-deny and a semver check on top of the
-three platform test jobs; a PR that passes the gate above should come out
-clean.
+CI (via the org's shared `rust-ci.yml`) runs fmt (nightly), tests,
+three-platform test jobs, plus `test-no-default-features`, `no-std` and
+`fuzz` jobs; `cargo-deny.yml` runs on dependency-path changes only
+(`Cargo.toml` / `Cargo.lock` / `deny.toml`), so a docs-only PR never runs
+it. A PR that passes the gate above should come out clean.
 
 ## Commits and pull requests
 
@@ -79,8 +87,8 @@ clean.
 - Describe *why* in the PR body, not just *what*. Link the issue it closes.
 - Tests: new behavior comes with tests. The integration tests live in
   `crates/grain-id/tests/` and `cli/tests/`; unit tests live next to the code.
-- Don't merge your own PR — releases and merges are handled by the
-  maintainer through release-plz (see `RELEASING.md`).
+- Don't merge your own PR — the maintainer reviews and merges; release
+  PRs are opened by release-plz (see `RELEASING.md`).
 
 ## Fuzzing
 

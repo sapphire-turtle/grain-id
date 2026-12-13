@@ -14,12 +14,14 @@ The most common way a grain-id meets hostile input is parsing: IDs arrive in
 URLs, file names, database rows and API payloads that an attacker may
 control.
 
-- **Parsing is total and infallible-by-design.** `FromStr` / `try_from` on a
-  string accepts the full 7-character alphabet (with the ambiguous-character
+- **Parsing is total and infallible-by-design.** `FromStr` (`str::parse`) on
+  a string accepts the full 7-character alphabet (with the ambiguous-character
   aliases `o/O`→`0`, `i/I/l/L`→`1`, `u/U/v/V`→`v` per SPECS.md) and rejects
-  anything else with an `Error`. There is no panicking parse path: an
-  out-of-range value can only come from `GrainId::from_u64`, which returns
-  `Result`.
+  anything else with an `Error`. There is no panicking parse path, and no
+  panicking construction either: the fallible entry points (`TryFrom<u64>`,
+  `from_u64`) return `Result`, and the lossy ones (`from_u64_lossy`,
+  `wrapping_sub`, `increment`) truncate or wrap by design. An out-of-range
+  value is only reachable through those, never through parsing.
 - **Do not assume uniqueness from parsing.** Two different input strings can
   parse to the same ID (the aliases above). If uniqueness matters, enforce it
   at the storage layer (e.g. a unique constraint on the integer column you
@@ -31,12 +33,14 @@ control.
 
 ## Randomness
 
-- `GrainId::random()` (the `rand` feature) draws 35 bits from the OS-backed
-  `rand::rng()` thread RNG. 35 bits is **not** collision-resistant against a
-  deliberate attacker generating many IDs — it is sized for personal,
-  distributed, human-scale use (see SPECS.md). Do not use random IDs as
-  capability tokens or unguessable secrets; if you need that, store a proper
-  secret next to the ID.
+- `GrainId::random()` (the `rand` and `std` features) draws 35 bits from the
+  OS-backed `rand::rng()` thread RNG. Two bounds to keep in mind: at random,
+  the birthday bound gives 50% collision odds at roughly 2^17.5 ≈ 300k IDs;
+  against a deliberate attacker generating many IDs, 35 bits offers no
+  meaningful resistance. The space is sized for personal, distributed,
+  human-scale use (see SPECS.md), which is exactly where 300k IDs is plenty.
+  Do not use random IDs as capability tokens or unguessable secrets; if you
+  need that, store a proper secret next to the ID.
 - Time-based generation (`from_timestamp_unix`, `now_unix`) is monotonic but
   **predictable**: two IDs generated close together differ only in their low
   bits. Never treat a time-derived grain-id as a secret.
@@ -49,8 +53,8 @@ control.
 `GrainId::from_byte_prefix` / `from_byte_suffix` map the first (or last) 5
 bytes of any digest into the ID space. Two properties matter:
 
-- The mapping is **many-to-one**: 40 bytes of digest become 35 bits of ID,
-  so distinct digests can collide. Fine for sharding/hashing workloads; not a
+- The mapping is **many-to-one**: the 40 bits of a 5-byte digest prefix
+  become a 35-bit ID, so distinct digests can collide. Fine for sharding/hashing workloads; not a
   cryptographic guarantee.
 - If you feed it a digest of attacker-influenced input, the resulting IDs are
   as predictable as the digest — use a keyed hash (HMAC or a seeded BLAKE3)

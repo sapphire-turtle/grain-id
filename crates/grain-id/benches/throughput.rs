@@ -6,12 +6,10 @@
 //! magnitude*, not nanosecond precision: each case runs long enough
 //! (~100 ms of work) that clock noise stays under a few percent.
 //!
-//! Run them with (the `schemars` feature is enabled here only so the
-//! `jsonschema` dev-dependency chain compiles; the bench itself does not
-//! use it):
+//! Run them with:
 //!
 //! ```console
-//! cargo bench -p grain-id --bench throughput --features schemars
+//! cargo bench -p grain-id --bench throughput
 //! ```
 //!
 //! The harness prints the iteration count and elapsed time per case, plus
@@ -25,7 +23,7 @@ use std::time::Instant;
 
 use grain_id::{GrainId, GrainIdPrefix};
 
-/// Run `f` for at least `min_elapsed`, returning (iterations, elapsed).
+/// Run `f` for at least `min_elapsed` and print one line of results.
 fn measure<F: FnMut(usize)>(name: &str, min_elapsed: std::time::Duration, mut f: F) {
     // Calibrate: find an iteration count that fills the budget.
     let mut iters = 1usize;
@@ -36,9 +34,17 @@ fn measure<F: FnMut(usize)>(name: &str, min_elapsed: std::time::Duration, mut f:
         }
         let elapsed = start.elapsed();
         if elapsed >= min_elapsed {
-            let per_op = elapsed / iters as u32;
+            // Per-op time in ns as f64 — no integer division, so no
+            // truncation to zero on sub-nanosecond ops and no divide-by-zero
+            // if `iters` ever exceeds u32 range.
+            let per_op_ns = elapsed.as_secs_f64() / iters as f64 * 1e9;
+            let per_op = if per_op_ns < 1.0 {
+                format!("{per_op_ns:.2}ns")
+            } else {
+                format!("{per_op_ns:.1}ns")
+            };
             println!(
-                "{name:<28} {iters:>10} iters  {:>9.3?} total  {:>9.2?}/op  ({:.1}M ops/s)",
+                "{name:<28} {iters:>10} iters  {:>9.3?} total  {:>8}/op  ({:.1}M ops/s)",
                 elapsed,
                 per_op,
                 iters as f64 / elapsed.as_secs_f64() / 1e6
@@ -105,7 +111,8 @@ fn main() {
     );
 
     // --- Generation ------------------------------------------------------
-    #[cfg(feature = "rand")]
+    // `random()` lives in the rand-gated module but behind `std` as well.
+    #[cfg(all(feature = "rand", feature = "std"))]
     {
         measure(
             "random generation",
