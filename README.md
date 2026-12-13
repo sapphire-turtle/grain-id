@@ -100,3 +100,59 @@ Licensed under either of:
 - MIT License ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+---
+
+## Comparison with other ID systems
+
+grain-id occupies a specific niche: a **human-quotable, distributed-safe**
+identifier. Here is how it compares to the systems it is most often measured
+against.
+
+| System | Length | Charset | Collision source | Human-quotable | Distributed-safe |
+|--------|--------|---------|------------------|----------------|------------------|
+| **grain-id** | 7 chars (35 bits) | Crockford BASE32, ambiguous chars excluded on encode | Time component + entropy choice | Yes — type it over the phone | Yes — no coordination needed |
+| **UUID v4** | 36 chars (122 bits) | Hex + hyphens | Birthday bound (~2^61 IDs for 50% odds) | Poor — 36 chars, 2 hyphen groups | Yes |
+| **UUID v7** | 36 chars (122 bits, time-ordered) | Hex + hyphens | Same birthday math; time-ordered for index locality | Poor | Yes |
+| **ULID** | 26 chars (128 bits) | Crockford BASE32 | 48-bit time + 80 bits randomness | Meh — long but sortable | Yes |
+| **CUID2** | ~24 chars | Lowercase alphanumeric + timestamps | Counter + fingerprint + time | Meh | Yes |
+| **SQLite/OID short hashes** | 7–8 chars | Hex | Truncation of a hash; collisions grow with row count | Yes | No — truncation, not construction |
+| **Sequential integers** | 1–19 digits | Decimal | None — unique by construction | Yes | No — needs a coordinator |
+
+### Where grain-id wins
+
+- **Length.** 7 characters, no separators, one typeable token. UUIDs and
+  ULIDs are 3–5× longer, which is where human quotability dies.
+- **Distributed safety without coordination.** Like UUIDs/ULIDs, no central
+  authority mints them; unlike sequential integers, two hosts can generate
+  IDs without talking to each other.
+- **A specification, not just a library.** `SPECS.md` defines the format
+  language-agnostically, so other implementations can be interoperative.
+  Short-hash conventions (git's 7 chars) have no such spec.
+- **Readable encoding choices.** The alphabet excludes `i l o u` on encode,
+  so a printed ID is unambiguous; decoding still accepts the aliases.
+
+### Where the others win
+
+- **Collision math.** UUID v4 carries 122 bits of randomness — the birthday
+  bound is astronomically far. grain-id's 35 bits are sized for
+  human-scale, personal systems (about 1090 years at second precision), not
+  for a billion-row global table. If you need UUID-grade collision
+  resistance at scale, use UUID v7.
+- **Ecosystem.** UUIDs are everywhere: databases, ORMs, wire formats,
+  every language has a builtin. grain-id is a young format with a Rust
+  reference implementation and a spec others can follow.
+- **Sorting.** ULID and UUID v7 are lexicographically sortable by
+  construction. grain-id is sortable only when you generate it from a time
+  component (`from_timestamp_unix` / `now_unix`).
+
+### Rule of thumb
+
+- Quoting an ID over the phone, a label, a log line you actually read →
+  **grain-id**.
+- A primary key in a large distributed database, or anything where a
+  stranger's machine mints IDs → **UUID v7** (or ULID if you prefer BASE32).
+- Single-writer, coordinator-known numbering → sequential integers are fine;
+  you don't need grain-id for that.
+
+For the full format definition (alphabet, aliases, range, encodings), see
+[SPECS.md](SPECS.md).
