@@ -34,11 +34,12 @@ control.
 ## Randomness
 
 - `GrainId::random()` (the `rand` and `std` features) draws 35 bits from the
-  OS-backed `rand::rng()` thread RNG. Two bounds to keep in mind: at random,
-  the birthday bound gives 50% collision odds at roughly 2^17.5 ≈ 300k IDs;
-  against a deliberate attacker generating many IDs, 35 bits offers no
-  meaningful resistance. The space is sized for personal, distributed,
-  human-scale use (see SPECS.md), which is exactly where 300k IDs is plenty.
+  OS-backed `rand::rng()` thread RNG. Two bounds to keep in mind: at
+  random, the birthday bound gives 50% collision odds at roughly 2^17.7 ≈
+  220k IDs; against a deliberate attacker generating many IDs, 35 bits
+  offers no meaningful resistance. The space is sized for personal,
+  distributed, human-scale use (see SPECS.md), which is exactly where a
+  few hundred thousand IDs is plenty.
   Do not use random IDs as capability tokens or unguessable secrets; if you
   need that, store a proper secret next to the ID.
 - Time-based generation (`from_timestamp_unix`, `now_unix`) is monotonic but
@@ -54,8 +55,8 @@ control.
 bytes of any digest into the ID space. Two properties matter:
 
 - The mapping is **many-to-one**: the 40 bits of a 5-byte digest prefix
-  become a 35-bit ID, so distinct digests can collide. Fine for sharding/hashing workloads; not a
-  cryptographic guarantee.
+  become a 35-bit ID, so distinct digests can collide. Fine for
+  sharding/hashing workloads; not a cryptographic guarantee.
 - If you feed it a digest of attacker-influenced input, the resulting IDs are
   as predictable as the digest — use a keyed hash (HMAC or a seeded BLAKE3)
   if the input should not be guessable.

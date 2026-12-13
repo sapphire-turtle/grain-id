@@ -149,7 +149,6 @@ For the full format definition (alphabet, aliases, range, encodings), see
 
 ---
 
-
 ## License
 
 Licensed under either of:

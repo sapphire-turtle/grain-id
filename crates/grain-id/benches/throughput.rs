@@ -77,7 +77,7 @@ fn main() {
         "display (to_string)",
         std::time::Duration::from_millis(100),
         |i| {
-            black_box(strings[i % strings.len()].clone());
+            black_box(ids[i % ids.len()].to_string());
         },
     );
 
