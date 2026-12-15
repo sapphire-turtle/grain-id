@@ -90,6 +90,63 @@ assert_eq!(valid_id, id_from_overflowed_int);
 
 ```
 
+## Comparison with other ID systems
+
+| Property | grain-id | UUIDv4 | ULID | KSUID | Shortened hash (e.g. git) |
+|---|---|---|---|---|---|
+| Text length | 7 chars | 36 chars | 26 chars | 27 chars | varies (7+ in git) |
+| Entropy | 35 bits | 122 bits | 128 bits | 128 bits | digest-dependent |
+| Sortable by time | yes, with `GrainId::now_unix()` | no | yes (timestamp prefix) | yes (timestamp prefix) | no |
+| Human-friendly | yes — lowercase BASE32, no ambiguous glyphs produced | no — hex, 36 chars | partially — Crockford BASE32, but 26 chars | partially | no |
+| Fixed length | yes | yes | yes | yes | no |
+| Standardised format spec | yes ([SPECS.md](https://github.com/sapphire-turtle/grain-id/blob/main/SPECS.md)) | yes (RFC 4122) | yes | de facto | no |
+| Case-insensitive decode | yes (aliases per SPECS.md) | yes (hex) | yes | yes | yes |
+
+grain-id trades entropy for brevity and readability: 35 bits fit in 7 characters
+and give roughly 1090 years of range at Unix-second precision (or ~109 years at
+decisecond precision — see [SPECS.md](https://github.com/sapphire-turtle/grain-id/blob/main/SPECS.md)).
+That is designed for **personal, distributed systems** where a human reads,
+types and remembers the ID — not for globally-unique keys across millions of
+writers, where a UUID or ULID is the right tool.
+
+## Benchmarks
+
+All operations are allocation-free and O(1). Measured with
+[criterion](https://github.com/bheisler/criterion.rs) on an x86_64 Linux
+host (`cargo bench -p grain-id`):
+
+| Operation | Time |
+|---|---|
+| `format!("{id}")` (encode) | ~25 ns |
+| `"123abcd".parse::<GrainId>()` (decode) | ~20 ns |
+| parse + format round trip | ~35 ns |
+| `GrainIdPrefix::contains` | ~0.7 ns |
+
+## Security notes
+
+- **Not a secret.** `GrainId::random()` is backed by `rand`, which is a
+  convenience generator, not a cryptographic one. IDs are identifiers, not
+  tokens — do not use them as session IDs, API keys or any value an attacker
+  should not be able to guess or forge. If you need a secret, use a CSPRNG
+  or a dedicated token crate.
+- **Entropy is 35 bits.** With `GrainId::now_unix()` (decisecond precision,
+  monotonically increasing), two IDs generated in the same decisecond can
+  collide; generate IDs at most one per decisecond, or use `GrainId::random()`
+  and accept the ~1-in-2^35 collision chance per pair (birthday bound: ~50%
+  at ~65,000 IDs).
+- **Decoding is lenient by design.** Ambiguous characters (`i`, `l`, `o`, `u`)
+  decode as aliases of `1`, `0` and `v`, and letters are case-insensitive, so
+  `"ol2atuw"` and `"012atvw"` are the same ID. This is a readability feature
+  (see SPECS.md), not a validation feature — do not rely on parsing to reject
+  user input; validate length and character set explicitly if you need to.
+- **No checksum.** The 7 characters carry no redundancy, so a single mistyped
+  character silently produces a different, still-valid ID. For human-typed
+  input where typos matter, compare against stored IDs rather than trusting
+  the parse.
+- **Timestamp IDs leak time.** `GrainId::now_unix()` / `now_since()` expose
+  the generation time in the ID itself (decisecond resolution). Fine for
+  personal use; do not use where the creation time must stay hidden.
+
 <!-- cargo-rdme end -->
 
 ## License
