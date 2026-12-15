@@ -19,14 +19,20 @@ const SAMPLES: [&str; 3] = ["0000000", "123abcd", "zzzzzzz"];
 
 fn bench_format(c: &mut Criterion) {
     let id = GrainId::from_u64(0x123456789).unwrap();
-    c.bench_function("format/Display", |b| b.iter_batched(|| id, |id| format!("{id}"), BatchSize::SmallInput));
+    c.bench_function("format/Display", |b| {
+        b.iter_batched(|| id, |id| format!("{id}"), BatchSize::SmallInput)
+    });
 }
 
 fn bench_parse(c: &mut Criterion) {
     let mut group = c.benchmark_group("parse");
     for sample in SAMPLES {
         group.bench_with_input(BenchmarkId::new("FromStr", sample), sample, |b, s| {
-            b.iter_batched(|| (*s).to_string(), |s| s.parse::<GrainId>().unwrap(), BatchSize::SmallInput)
+            b.iter_batched(
+                || (*s).to_string(),
+                |s| s.parse::<GrainId>().unwrap(),
+                BatchSize::SmallInput,
+            )
         });
     }
     group.finish();
@@ -53,5 +59,11 @@ fn bench_prefix(c: &mut Criterion) {
     });
 }
 
-criterion_group!(benches, bench_format, bench_parse, bench_roundtrip, bench_prefix);
+criterion_group!(
+    benches,
+    bench_format,
+    bench_parse,
+    bench_roundtrip,
+    bench_prefix
+);
 criterion_main!(benches);
