@@ -27,10 +27,10 @@ unused-ignored-advisory = "allow"
 #
 # Two costs, stated. `allow` also silences `yanked-not-detected`, the same
 # "nothing matched" report for a yanked entry. And `advisory-withdrawn` only
-# fires inside the scope filter, so under the default scope a withdrawal of one
-# of the ignores below passes silently; the only signal left is
+# fires inside the scope filter, so under the default scope a withdrawal of an
+# ignored advisory passes silently; the only signal left is
 # `unknown-advisory`, when an ID leaves the database. Setting
-# `unmaintained = "transitive"` instead keeps every entry load-bearing and
+# `unmaintained = "transitive"` instead keeps each entry load-bearing and
 # restores both signals — the series template chose `allow` for consistency.
 #
 # This repo keeps no ignores today, but the line belongs with the rest of the
