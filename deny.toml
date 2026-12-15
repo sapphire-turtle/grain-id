@@ -19,11 +19,23 @@ unused-ignored-advisory = "allow"
 # An ignore whose crate never reaches the report is allowed to sit unused.
 #
 # `unmaintained` defaults to the "workspace" scope: it only fails an advisory
-# that applies to a direct dependency of a workspace member. cargo-deny reports `advisory-not-detected` — and, at the default
-# `unused-ignored-advisory = "warn"`, exits non-zero — for any `ignore` entry
-# whose crate never appears in the report. This repo keeps no ignores, but the
-# line belongs with the rest of the shared config: a dependabot bump that
-# retires an ignore must not turn into a red check on its own.
+# that applies to a direct dependency of a workspace member. An ignore entry
+# whose crate never appears in the report is then reported `advisory-not-detected`.
+# Those are warnings, and the exit code comes from error-severity diagnostics
+# alone, so they do not fail the run. This line silences the noise — it is not
+# what made the scheduled run red.
+#
+# Two costs, stated. `allow` also silences `yanked-not-detected`, the same
+# "nothing matched" report for a yanked entry. And `advisory-withdrawn` only
+# fires inside the scope filter, so under the default scope a withdrawal of one
+# of the ignores below passes silently; the only signal left is
+# `unknown-advisory`, when an ID leaves the database. Setting
+# `unmaintained = "transitive"` instead keeps every entry load-bearing and
+# restores both signals — the series template chose `allow` for consistency.
+#
+# This repo keeps no ignores today, but the line belongs with the rest of the
+# shared config: a dependabot bump that retires an ignore must not turn into a
+# noisy check of its own.
 
 [licenses]
 # Permissive SPDX identifiers actually present in the resolved graph.
