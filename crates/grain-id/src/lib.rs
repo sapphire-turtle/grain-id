@@ -93,7 +93,7 @@
 //! |---|---|---|---|---|---|
 //! | Text length | 7 chars | 36 chars | 26 chars | 27 chars | varies (7+ in git) |
 //! | Random entropy | 35 bits | 122 bits | 80 bits | 128 bits | digest-dependent |
-//! | Sortable by time | yes, with [`GrainId::now_unix`] | no | yes (timestamp prefix) | yes (timestamp prefix) | no |
+//! | Sortable by time | yes, with `GrainId::now_unix` | no | yes (timestamp prefix) | yes (timestamp prefix) | no |
 //! | Human-friendly | yes — lowercase BASE32, no ambiguous glyphs produced | no — hex, 36 chars | partially — Crockford BASE32, but 26 chars | partially | no |
 //! | Fixed length | yes | yes | yes | yes | no |
 //! | Standardised format spec | yes ([SPECS.md]) | yes (RFC 9562) | yes | de facto | no |
@@ -125,15 +125,15 @@
 //! - **Not a secret.** The reason is the entropy, not the generator: a 35-bit
 //!   space (~34 billion values) is trivially enumerable, so an attacker who
 //!   knows one grain-id can guess or forge others regardless of how it was
-//!   produced. ([`GrainId::random`] is backed by `rand`'s `ThreadRng`, which is
+//!   produced. (`GrainId::random` is backed by `rand`'s `ThreadRng`, which is
 //!   a ChaCha-based generator and implements `TryCryptoRng` — but swapping in
 //!   a CSPRNG would not change the entropy limit.) Use grain-ids as
 //!   identifiers, not as session IDs, API keys or any value that must be
 //!   unguessable.
-//! - **Entropy is 35 bits.** With [`GrainId::now_unix`] (decisecond precision,
+//! - **Entropy is 35 bits.** With `GrainId::now_unix` (decisecond precision,
 //!   roughly monotonically increasing), two IDs generated in the same decisecond
 //!   can collide; generate IDs at most one per decisecond, or use
-//!   [`GrainId::random`] and accept the ~1-in-2^35 collision chance per pair
+//!   `GrainId::random` and accept the ~1-in-2^35 collision chance per pair
 //!   (birthday bound: ~50% at ~218,000 IDs, ~6% at 65,000).
 //! - **Decoding is lenient by design.** Ambiguous characters (`i`, `l`, `o`,
 //!   `u`) decode as aliases of `1`, `0` and `v`, and letters are
@@ -145,7 +145,7 @@
 //!   mistyped character silently produces a different, still-valid ID. For
 //!   human-typed input where typos matter, compare against stored IDs rather
 //!   than trusting the parse.
-//! - **Timestamp IDs leak time.** [`GrainId::now_unix`] / [`GrainId::now_since`]
+//! - **Timestamp IDs leak time.** `GrainId::now_unix` / `GrainId::now_since`
 //!   expose the generation time in the ID itself (decisecond resolution). Fine
 //!   for personal use; do not use where the creation time must stay hidden.
 //!

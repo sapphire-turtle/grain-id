@@ -7,9 +7,9 @@
 //! cargo bench -p grain-id
 //! ```
 //!
-//! Every operation is allocation-free and O(1); the numbers below measure
-//! raw instruction cost, not memory behaviour. The comparison table in the
-//! README quotes these results.
+//! Every operation is O(1); the only allocation is the `String` that
+//! `format!` returns (setup is excluded from timing via `iter_batched`).
+//! The comparison table in the README quotes these results.
 
 use criterion::{BatchSize, BenchmarkId, Criterion, criterion_group, criterion_main};
 use grain_id::{GrainId, GrainIdPrefix};
