@@ -79,12 +79,11 @@ See [fuzz/README.md](fuzz/README.md) for what each target covers. Pick the one
 closest to your change: `parse` for anything touching decoding, `roundtrip` for
 conversions, `serde` for the serde implementation.
 
-`cargo deny check` is not run on every pull request — that workflow triggers on
-changes to any `Cargo.toml`, to `Cargo.lock` or to `deny.toml`, and on a weekly
-schedule, not on every PR.
-Run it yourself when you touch dependencies. `cargo doc -p grain-id --no-deps
---all-features` is likewise not a CI step, but the crate docs are published, so
-keep them warning-free.
+`cargo deny check` is not a per-PR gate: that workflow runs on pushes to `main`,
+on changes to any `Cargo.toml`, `Cargo.lock` or `deny.toml`, on a weekly
+schedule, and on manual dispatch. Run it yourself when you touch dependencies.
+`cargo doc -p grain-id --no-deps --all-features` is likewise not a CI step, but
+the crate docs are published, so keep them warning-free.
 
 ## Keeping README.md and the crate docs in sync
 
