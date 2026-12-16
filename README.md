@@ -124,9 +124,9 @@ numbers are per-operation and will differ by machine:
 Takeaways:
 
 - grain-id decodes faster than a UUID and generates a random id in about a
-  seventh of the time. Its encode is slower than formatting a fixed UUID
-  (a fixed 36-character string); against hex-u64, which allocates too, it is
-  twice as fast.
+  seventh of the time. Its encode (~20 ns) beats formatting a fixed UUID
+  (~26 ns) and hex-u64 (~40 ns); all three include the `String`
+  allocation.
 - It stores in 7 bytes against a UUID's 36 — a fifth of the column width —
   while still carrying 35 bits of entropy.
 - A hex `u64` decodes slightly faster (a single `from_str_radix` over 16

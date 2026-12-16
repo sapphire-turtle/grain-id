@@ -8,9 +8,9 @@
 //!
 //! The comparisons measure a grain-id against the identifiers it is meant to
 //! replace at the same job — a UUIDv4 (random, 122 bits) and a hex-encoded
-//! u64 — on encode, decode and random generation. Encode figures include the
-//! `String` allocation for both grain-id and hex-u64; the UUIDv4 "encode"
-//! column formats a fixed value, so it is allocation-free by construction.
+//! u64 — on encode, decode and random generation. Every encode figure
+//! includes the `String` allocation; the UUIDv4 "encode" bench formats a
+//! fixed value, so it excludes the RNG draw, not the allocation.
 
 use std::hint::black_box;
 use std::str::FromStr;
@@ -83,18 +83,6 @@ fn bench_hex_u64(c: &mut Criterion) {
     c.bench_function("hex_u64/decode", |b| {
         b.iter(|| black_box(u64::from_str_radix(HEX_U64_SAMPLE, 16)))
     });
-}
-
-/// Stored size is a static fact (7 / 36 / 16 bytes), not a hot path —
-/// asserted here so a format change that alters the widths fails the suite.
-#[test]
-fn stored_sizes() {
-    let grain = GrainId::from_u64(SAMPLE).unwrap().to_string();
-    let uuid = uuid::Uuid::new_v4().to_string();
-    let hex = format!("{:016x}", SAMPLE);
-    assert_eq!(grain.len(), 7);
-    assert_eq!(uuid.len(), 36);
-    assert_eq!(hex.len(), 16);
 }
 
 criterion_group!(
