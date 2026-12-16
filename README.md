@@ -100,6 +100,7 @@ Licensed under either of:
 - MIT License ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+
 ## Benchmarks
 
 The benchmarks live in [`crates/grain-id/benches/bench.rs`](crates/grain-id/benches/bench.rs) and run with:
@@ -115,17 +116,22 @@ numbers are per-operation and will differ by machine:
 
 | operation | grain-id | UUIDv4 | hex u64 |
 |---|---|---|---|
-| encode (u64 → string) | ~20 ns | ~31 ns (generate) | ~40 ns |
+| encode (u64 → string, incl. allocation) | ~20 ns | ~26 ns (fixed value) | ~40 ns |
 | decode (string → id) | ~11 ns | ~17 ns (parse) | ~4 ns |
 | random generation | ~4 ns | ~31 ns | — |
 | stored size (UTF-8) | 7 bytes | 36 bytes | 16 bytes |
 
 Takeaways:
 
-- grain-id encodes and decodes faster than a UUID at both ends, and generates
-  a random id in about a seventh of the time.
+- grain-id decodes faster than a UUID and generates a random id in about a
+  seventh of the time. Its encode is slower than formatting a fixed UUID
+  (a fixed 36-character string); against hex-u64, which allocates too, it is
+  twice as fast.
 - It stores in 7 bytes against a UUID's 36 — a fifth of the column width —
   while still carrying 35 bits of entropy.
 - A hex `u64` decodes slightly faster (a single `from_str_radix` over 16
   digits) but encodes slower and carries no collision guarantee across
   sources; grain-id's decode is the trade you accept for that guarantee.
+
+Stored size is asserted by the suite (`stored_sizes`) rather than timed:
+7 / 36 / 16 bytes is a static fact, not a hot path.
