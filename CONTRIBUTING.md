@@ -79,8 +79,9 @@ See [fuzz/README.md](fuzz/README.md) for what each target covers. Pick the one
 closest to your change: `parse` for anything touching decoding, `roundtrip` for
 conversions, `serde` for the serde implementation.
 
-`cargo deny check` is not run on every pull request — the workflow only triggers
-on changes to `Cargo.toml`, `Cargo.lock` or `deny.toml`, plus a weekly schedule.
+`cargo deny check` is not run on every pull request — that workflow triggers on
+changes to any `Cargo.toml`, to `Cargo.lock` or to `deny.toml`, and on a weekly
+schedule, not on every PR.
 Run it yourself when you touch dependencies. `cargo doc -p grain-id --no-deps
 --all-features` is likewise not a CI step, but the crate docs are published, so
 keep them warning-free.
@@ -99,8 +100,9 @@ cargo rdme --workspace-project grain-id --intralinks-strip-links
 The root manifest is a virtual workspace, so `--workspace-project` is required;
 `--intralinks-strip-links` matches how the current README renders intra-doc
 links (without it, cargo-rdme wants its own pinned nightly toolchain). Commit
-both files together. Only edits *inside* the markers survive regeneration —
-anything outside them is yours to keep by hand.
+both files together. Everything *between* the markers is regenerated from the
+crate docs, so a hand edit there is silently reverted on the next run; edits
+*outside* the markers (the License section, for instance) are yours to keep.
 
 ## Commit messages and pull requests
 
