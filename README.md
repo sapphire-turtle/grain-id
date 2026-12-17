@@ -116,17 +116,19 @@ numbers are per-operation and will differ by machine:
 
 | operation | grain-id | UUIDv4 | hex u64 |
 |---|---|---|---|
-| encode (u64 → string, incl. allocation) | ~20 ns | ~26 ns (fixed value) | ~40 ns |
+| encode (u64 → string, incl. allocation) | ~23 ns | ~18 ns (fixed value) | ~41 ns |
 | decode (string → id) | ~11 ns | ~17 ns (parse) | ~4 ns |
 | random generation | ~4 ns | ~31 ns | — |
 | stored size (UTF-8) | 7 bytes | 36 bytes | 16 bytes |
 
 Takeaways:
 
-- grain-id decodes faster than a UUID and generates a random id in about a
-  seventh of the time. Its encode (~20 ns) beats formatting a fixed UUID
-  (~26 ns) and hex-u64 (~40 ns); all three include the `String`
-  allocation.
+- grain-id decodes faster than a UUID (~11 ns against ~17 ns) and generates
+  a random id in about a seventh of the time (~4 ns against ~31 ns). Its
+  encode (~23 ns) is *slower* than formatting a fixed UUID (~18 ns) and much
+  slower than hex-u64's decode, though faster than hex-u64's encode (~41 ns);
+  all three encode figures include the `String` allocation. The 7-character
+  form costs a little per encode and buys five times the column width back.
 - It stores in 7 bytes against a UUID's 36 — a fifth of the column width —
   while still carrying 35 bits of entropy.
 - A hex `u64` decodes slightly faster (a single `from_str_radix` over 16
