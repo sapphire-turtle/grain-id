@@ -5,6 +5,16 @@ All notable changes to this workspace will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.2](https://github.com/sapphire-turtle/grain-id/compare/v0.17.1...v0.17.2) - 2026-12-18
+
+### Other
+
+- *(deps)* Bump the cargo group across 1 directory with 7 updates
+- correct the benchmark table — grain-id's encode is slower than a fixed UUID's
+- review round 2 — move stored_sizes to an integration test, fix claims
+- address review round 1 — symmetric encode rows, honest README table
+- add criterion benchmarks for encode/decode/random/size ([#18](https://github.com/sapphire-turtle/grain-id/pull/18))
+
 ## [0.17.1](https://github.com/sapphire-turtle/grain-id/compare/v0.17.0...v0.17.1) - 2026-11-19
 
 ### Other
