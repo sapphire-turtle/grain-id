@@ -9,7 +9,8 @@ from an adversary.
 
 ## Parsing never panics
 
-All parsing entry points are total — they return `Result`, never panic:
+No parsing or construction entry point panics; the fallible ones return
+`Result`:
 
 - `str::parse::<GrainId>()` (`FromStr`) — exactly 7 characters; ambiguous
   characters (`i`, `l`, `o`, `u`) decode as aliases of `1`, `0` and `v`
@@ -18,7 +19,8 @@ All parsing entry points are total — they return `Result`, never panic:
   (`Error::ValueOutOfRange`); `GrainId::from_u64_lossy` masks instead.
 - `GrainId::try_from(u64)` — same as `from_u64`.
 - `GrainId::from_byte_prefix(&[u8; 5])` — infallible; takes the leading 35
-  bits of the 5 bytes. `from_byte_prefix_trailing` takes the trailing 35 bits.
+  bits of the 5 bytes. `GrainId::from_byte_suffix` takes the trailing 35
+  bits.
 
 Parsing is lenient about *aliases* but strict about *length and alphabet*:
 wrong lengths and characters outside the alias table are rejected. What it
@@ -28,16 +30,17 @@ trusting the parse.
 
 ## Randomness
 
-`GrainId::random()` is backed by `rand`'s `ThreadRng`, a ChaCha-based
-generator that implements `TryCryptoRng`. Swapping in a CSPRNG would not
-change the entropy limit, though: the space is 35 bits (~34 billion values),
-which is trivially enumerable. An attacker who knows one grain-id can guess
-or forge others regardless of how it was produced.
+`GrainId::random()` (with the default `rand` + `std` features) is backed by
+`rand`'s `ThreadRng`, a ChaCha-based generator that implements
+`TryCryptoRng`. Swapping in a CSPRNG would not change the entropy limit,
+though: the space is 35 bits (~34 billion values), which is trivially
+enumerable. An attacker who knows one grain-id can guess or forge others
+regardless of how it was produced.
 
 **Birthday bound.** For randomly generated IDs, the chance of at least one
-collision among *n* IDs is roughly 50% at *n* ≈ 2^17.7 ≈ 220,000, and about
-6% at 65,000. That is the scale this format is built for — personal
-collections, not global keys.
+collision among *n* IDs is roughly 50% at *n* ≈ 220,000, and about 6% at
+65,000. That is the scale this format is built for — personal collections,
+not global keys.
 
 **Timestamp IDs.** `GrainId::now_unix()` / `now_since()` use decisecond
 precision and are roughly monotonically increasing. Two IDs generated in the

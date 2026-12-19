@@ -137,6 +137,7 @@ Takeaways:
 
 Stored size is asserted by the suite (`stored_sizes`) rather than timed:
 7 / 36 / 16 bytes is a static fact, not a hot path.
+
 ## Comparison with other ID systems
 
 | Property | grain-id | UUIDv4 | ULID | KSUID | Shortened hash (e.g. git) |
@@ -164,9 +165,10 @@ about 220,000 IDs (~6% at 65,000) — see [SECURITY.md](SECURITY.md).
 - **Not a secret.** The reason is the entropy, not the generator: a 35-bit
   space (~34 billion values) is trivially enumerable, so an attacker who
   knows one grain-id can guess or forge others regardless of how it was
-  produced. (`GrainId::random()` is backed by `rand`'s `ThreadRng`, which is
-  a ChaCha-based generator and implements `TryCryptoRng` — but swapping in a
-  CSPRNG would not change the entropy limit.) Use grain-ids as identifiers,
+  produced. (`GrainId::random()`, available with the default `rand` + `std` features,
+  is backed by `rand`'s `ThreadRng`, a ChaCha-based generator that implements
+  `TryCryptoRng` — but swapping in a CSPRNG would not change the entropy
+  limit.) Use grain-ids as identifiers,
   not as session IDs, API keys or any value that must be unguessable.
 - **Entropy is 35 bits.** With `GrainId::now_unix()` (decisecond precision,
   roughly monotonically increasing), two IDs generated in the same decisecond
