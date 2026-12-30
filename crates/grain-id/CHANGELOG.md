@@ -5,6 +5,13 @@ All notable changes to this workspace will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.4](https://github.com/sapphire-turtle/grain-id/compare/v0.17.3...v0.17.4) - 2026-12-30
+
+### Other
+
+- Merge pull request #169 from sapphire-turtle/dependabot/cargo/cargo-7433df1a81
+- *(deps)* Bump jsonschema from 0.66.1 to 0.67.0 in the cargo group
+
 ## [0.17.3](https://github.com/sapphire-turtle/grain-id/compare/v0.17.2...v0.17.3) - 2026-12-21
 
 ### Other
