@@ -35,7 +35,7 @@ jiff.workspace = true
 serde_test = "1.0.177"
 serde = { version = "1.0.219", default-features = false, features = ["derive"]}
 rand = { workspace = true, default-features = false, features = ["thread_rng"]}
-jsonschema = "0.66"
+jsonschema = "0.67"
 serde_json = "1.0"
 
 [[bench]]
